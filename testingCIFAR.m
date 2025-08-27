@@ -67,12 +67,12 @@ function [X, AX, testAX, results, times] = testingCIFAR(numSamples, maxNum, func
                 projectDim = 2^edx;
                 iterations = 2^(3+idx);
                 X = zeros(projectDim, 10);
-                options = IRset('Reorth', 'off', 'NoStop', 'off', 'IterBar', 'off', 'ComputeNorms', 'off', 'RegParam', 'gcv');
+                options = IRset('Reorth', 'on', 'NoStop', 'on', 'IterBar', 'off', 'ComputeNorms', 'off', 'RegParam', 'gcv');
 
                 for odx = 1:10
                     X(:,odx) = IRhybrid_lsqr(projectedCIFAR, convertedLabels(:,odx), iterations, options);
                 end
-                AX = projectedMNIST * X;
+                AX = projectedCIFAR * X;
             elseif func == "lslu" %| func == "hybrid_lslu"
                 %[X, AX] = CtrainingLSLU_CIFAR(numSamples,2^(3+idx), 2^edx, "relu", projectedCIFAR, convertedLabels);
                 projectDim = 2^edx;
@@ -83,7 +83,7 @@ function [X, AX, testAX, results, times] = testingCIFAR(numSamples, maxNum, func
                 for odx = 1:10
                     X(:,odx) = IRhybrid_lslu(projectedCIFAR, convertedLabels(:,odx), iterations, options);
                 end
-                AX = projectedMNIST * X;
+                AX = projectedCIFAR * X;
             end
             testAX = projectedTestCIFAR * X;
             error(1, edx-3,idx) = (1/(2*numSamples))*norm(testAX - convertedTestLabels,"fro")^2;
